@@ -1,0 +1,11 @@
+{
+	"node": "n8n-nodes-supatable.supatablePollingTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage", "Productivity"],
+	"alias": ["table", "spreadsheet", "database", "enrichment", "schedule", "poll", "watch", "rows"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://docs.supatable.co/api" }],
+		"credentialDocumentation": [{ "url": "https://docs.supatable.co/api" }]
+	}
+}

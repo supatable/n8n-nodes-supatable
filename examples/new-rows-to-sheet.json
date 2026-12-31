@@ -1,0 +1,150 @@
+{
+  "name": "Supatable: new rows to a sheet",
+  "nodes": [
+    {
+      "id": "5a0c7e1e-0004-4000-8000-000000000001",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "parameters": {
+        "content": "## New rows to a sheet\nLooks for new rows every 5 minutes, for an n8n that has no public address.\n\n1. Choose your credentials, your table and your sheet.\n2. The first line of the sheet has the headings Row ID, Company and Website.\n3. Activate the workflow. The first poll only remembers where to start, so rows from before are not sent.\n\nA run by hand shows the newest rows and changes nothing.",
+        "height": 220,
+        "width": 560
+      }
+    },
+    {
+      "id": "5a0c7e1e-0004-4000-8000-000000000002",
+      "name": "Look for new rows",
+      "type": "n8n-nodes-supatable.supatablePollingTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "watch": "created",
+        "statuses": [
+          "active",
+          "staging"
+        ],
+        "options": {
+          "fields": [
+            "f_company",
+            "f_website"
+          ]
+        }
+      },
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0004-4000-8000-000000000003",
+      "name": "Add to the sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Row ID": "={{ $json.id }}",
+            "Company": "={{ $json.fields.Company }}",
+            "Website": "={{ $json.fields.Website }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Row ID",
+              "displayName": "Row ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Look for new rows": {
+      "main": [
+        [
+          {
+            "node": "Add to the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

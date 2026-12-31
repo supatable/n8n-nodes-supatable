@@ -1,0 +1,122 @@
+{
+  "name": "Supatable: new row to a message",
+  "nodes": [
+    {
+      "id": "5a0c7e1e-0001-4000-8000-000000000001",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "parameters": {
+        "content": "## New row to a message\nStarts when a row is created and posts it in a channel.\n\n1. Choose your credentials for Supatable and Slack.\n2. Choose your table in the first step, then adapt the names of the fields in the message.\n3. n8n must have a public HTTPS address. Without one, start with Supatable Polling Trigger instead.\n\nThe second step drops an event that arrives twice, also one that you send again from Supatable. If a message fails, retry the execution in n8n instead.",
+        "height": 260,
+        "width": 560
+      }
+    },
+    {
+      "id": "5a0c7e1e-0001-4000-8000-000000000002",
+      "name": "When a row is created",
+      "type": "n8n-nodes-supatable.supatableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "triggerOn": "rowEvents",
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "rowEvents": [
+          "row.created"
+        ],
+        "includeRowValues": true,
+        "options": {}
+      },
+      "webhookId": "5a0c7e1e-0001-4000-9000-000000000001",
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0001-4000-8000-000000000003",
+      "name": "Skip repeated events",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.event_id }}:{{ $json.row_id }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "5a0c7e1e-0001-4000-8000-000000000004",
+      "name": "Post the row",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#new-companies"
+        },
+        "text": "=New company: {{ $json.row?.fields.Company ?? $json.row_id }}\nWebsite: {{ $json.row?.fields.Website ?? \"not known\" }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "credentials": {
+        "slackOAuth2Api": {
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When a row is created": {
+      "main": [
+        [
+          {
+            "node": "Skip repeated events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip repeated events": {
+      "main": [
+        [
+          {
+            "node": "Post the row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

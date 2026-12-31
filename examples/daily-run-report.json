@@ -1,0 +1,150 @@
+{
+  "name": "Supatable: daily report of runs",
+  "nodes": [
+    {
+      "id": "5a0c7e1e-0006-4000-8000-000000000001",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "parameters": {
+        "content": "## Daily report of runs\nEvery morning, posts the runs of the last 24 hours and the data credits that are left.\n\n1. Choose your credentials and a channel.\n2. The report looks at the 100 newest runs. Raise Limit if your team has more in a day.\n\nThe first Supatable step always gives an item, so that the report also comes on a day without runs.",
+        "height": 220,
+        "width": 780
+      }
+    },
+    {
+      "id": "5a0c7e1e-0006-4000-8000-000000000002",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0006-4000-8000-000000000003",
+      "name": "Get the last runs",
+      "type": "n8n-nodes-supatable.supatable",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "run",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "filters": {}
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0006-4000-8000-000000000004",
+      "name": "Get the balances",
+      "type": "n8n-nodes-supatable.supatable",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "usage",
+        "operation": "get"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0006-4000-8000-000000000005",
+      "name": "Post the report",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#operations"
+        },
+        "text": "=Runs of the last 24 hours\n{{ $('Get the last runs').all().map((item) => item.json).filter((run) => Date.parse(run.created_at) > Date.now() - 24 * 60 * 60 * 1000).map((run) => `${run.enrichment_name}: ${run.status}, ${run.rows_processed} rows, ${run.error_count} errors`).join(\"\\n\") || \"No runs.\" }}\nData credits left: {{ $json.meters.data_credits.metered ? $json.meters.data_credits.remaining : \"not available\" }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "credentials": {
+        "slackOAuth2Api": {
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Get the last runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the last runs": {
+      "main": [
+        [
+          {
+            "node": "Get the balances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the balances": {
+      "main": [
+        [
+          {
+            "node": "Post the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

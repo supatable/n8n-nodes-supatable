@@ -1,0 +1,66 @@
+{
+	"name": "n8n-nodes-supatable",
+	"version": "0.1.0",
+	"description": "n8n nodes for Supatable: read and change tables, run enrichments and react to events",
+	"license": "MIT",
+	"homepage": "https://supatable.co",
+	"keywords": [
+		"n8n-community-node-package",
+		"supatable",
+		"tables",
+		"enrichment"
+	],
+	"author": {
+		"name": "Supatable",
+		"email": "hi@supatable.co"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/supatable/n8n-nodes-supatable.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"contract:generate": "node scripts/contract.mts",
+		"contract:check": "node scripts/contract.mts --check",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"prepublishOnly": "n8n-node prerelease",
+		"release": "n8n-node release",
+		"scan": "npm run build && npx --yes @n8n/scan-community-package@1.8.1 .",
+		"test": "vitest run --project unit",
+		"test:contract": "vitest run --project contract",
+		"typecheck": "tsc -p scripts"
+	},
+	"files": [
+		"dist",
+		"!dist/package.json",
+		"!dist/tsconfig.tsbuildinfo"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/SupatableApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Supatable/Supatable.node.js",
+			"dist/nodes/SupatablePollingTrigger/SupatablePollingTrigger.node.js",
+			"dist/nodes/SupatableTrigger/SupatableTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.7.4",
+		"@types/node": "22.20.8",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "21.3.0",
+		"typescript": "5.9.2",
+		"vitest": "5.1.2",
+		"yaml": "2.9.1"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

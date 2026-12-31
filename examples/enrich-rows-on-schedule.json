@@ -1,0 +1,159 @@
+{
+  "name": "Supatable: enrich rows on a schedule",
+  "nodes": [
+    {
+      "id": "5a0c7e1e-0008-4000-8000-000000000001",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ],
+      "parameters": {
+        "content": "## Enrich rows on a schedule\nEvery morning, collects the new rows that have no value yet and starts one run for all of them. Use it on a plan that allows only one run at once, where a run for each new row would often be refused.\n\n1. Choose your credential, your table and your enrichment.\n2. In **Find the empty rows**, choose the field that the enrichment fills.\n3. Set Highest Cost to what one run may use. A run above it does not start.\n\nIt takes up to 1,000 rows of the last 2 days, the oldest first. A row that was missed because another run was going gets a second chance the next morning. So does a row for which nothing was found, which can use credits again. If you start the workflow more often, make the 2 days shorter.",
+        "height": 340,
+        "width": 780
+      }
+    },
+    {
+      "id": "5a0c7e1e-0008-4000-8000-000000000002",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0008-4000-8000-000000000003",
+      "name": "Find the empty rows",
+      "type": "n8n-nodes-supatable.supatable",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "getAll",
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "returnAll": false,
+        "limit": 1000,
+        "filterBy": "rules",
+        "filterMode": "all",
+        "filterRules": {
+          "rule": [
+            {
+              "field": "created_at",
+              "op": "on_or_after",
+              "value": "={{ new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() }}"
+            },
+            {
+              "field": "f_employees",
+              "op": "empty"
+            }
+          ]
+        },
+        "options": {
+          "sort": {
+            "rule": [
+              {
+                "field": "created_at",
+                "direction": "asc"
+              }
+            ]
+          },
+          "statuses": [
+            "active"
+          ]
+        }
+      },
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0008-4000-8000-000000000004",
+      "name": "Start one run for all",
+      "type": "n8n-nodes-supatable.supatable",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "run",
+        "operation": "start",
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "enrichmentId": "flow_m5x1r7d40021",
+        "rowsBy": "ids",
+        "rowIds": "={{ $json.id }}",
+        "writeMode": "fill_empty",
+        "maxEstimate": {
+          "dataCredits": 2000
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Find the empty rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the empty rows": {
+      "main": [
+        [
+          {
+            "node": "Start one run for all",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

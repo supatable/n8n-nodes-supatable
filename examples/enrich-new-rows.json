@@ -1,0 +1,105 @@
+{
+  "name": "Supatable: enrich new rows",
+  "nodes": [
+    {
+      "id": "5a0c7e1e-0003-4000-8000-000000000001",
+      "name": "Set up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -400
+      ],
+      "parameters": {
+        "content": "## Enrich new rows\nStarts a run for the rows of every event, up to 100 at once.\n\n1. Choose your credential, your table and your enrichment.\n2. Set Highest Cost to what one run may use. A run above it does not start.\n\nA run can take from seconds to hours, so the workflow does not wait. To go on at its end, use the example **enriched-rows-to-message**. The Request Key is the ID of the event, so a repeated event or step never pays for a second run.\n\nYour plan limits how many runs the team can have at once. On Free and Mini it is one. If another run is still going, this step tries again for a few minutes, then the execution fails and its rows stay without a value until you retry it. On these plans, use the example **enrich-rows-on-schedule** instead.",
+        "height": 360,
+        "width": 700
+      }
+    },
+    {
+      "id": "5a0c7e1e-0003-4000-8000-000000000002",
+      "name": "When a row is created",
+      "type": "n8n-nodes-supatable.supatableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "triggerOn": "rowEvents",
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "rowEvents": [
+          "row.created"
+        ],
+        "options": {}
+      },
+      "webhookId": "5a0c7e1e-0003-4000-9000-000000000001",
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    },
+    {
+      "id": "5a0c7e1e-0003-4000-8000-000000000003",
+      "name": "Start the enrichment",
+      "type": "n8n-nodes-supatable.supatable",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "run",
+        "operation": "start",
+        "tableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "cfg_m5x1k8q20001",
+          "cachedResultName": "Companies"
+        },
+        "enrichmentId": "flow_m5x1r7d40021",
+        "rowsBy": "ids",
+        "rowIds": "={{ $json.row_id }}",
+        "writeMode": "fill_empty",
+        "maxEstimate": {
+          "dataCredits": 200
+        },
+        "options": {
+          "requestKey": "={{ $json.event_id }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "supatableApi": {
+          "name": "Supatable account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When a row is created": {
+      "main": [
+        [
+          {
+            "node": "Start the enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

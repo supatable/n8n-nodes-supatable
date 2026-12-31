@@ -1,0 +1,11 @@
+{
+	"node": "n8n-nodes-supatable.supatable",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage", "Productivity"],
+	"alias": ["table", "spreadsheet", "database", "enrichment", "workbook", "rows", "import", "view"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://docs.supatable.co/api" }],
+		"credentialDocumentation": [{ "url": "https://docs.supatable.co/api" }]
+	}
+}
